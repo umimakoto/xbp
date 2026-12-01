@@ -4,13 +4,454 @@
     <meta charset="UTF-8">
     <title>XBP_HPsample</title>
     <link rel="stylesheet" href="./css/style.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+            background: #071a2b;
+            color: #eefaff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            position: relative;
+            isolation: isolate;
+            max-width: 1240px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: clamp(24px, 5vw, 64px);
+            padding-bottom: clamp(220px, 30vw, 320px);
+            overflow-x: hidden;
+            background: linear-gradient(145deg, #071a2b 0%, #0b3451 58%, #08243c 100%);
+            color: #eefaff;
+            font-family: inherit;
+        }
+
+        body::before {
+            position: absolute;
+            z-index: -1;
+            top: -240px;
+            right: -180px;
+            width: min(72vw, 760px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(168, 231, 245, 0.18);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(49, 151, 183, 0.2), transparent 68%);
+            content: "";
+        }
+
+        body::after {
+            position: absolute;
+            z-index: -1;
+            right: -10%;
+            bottom: -180px;
+            left: -10%;
+            height: 300px;
+            border-radius: 48% 52% 0 0 / 20% 26% 0 0;
+            background: linear-gradient(180deg, rgba(40, 151, 176, 0.28), rgba(11, 77, 111, 0.48));
+            content: "";
+            animation: ocean-wave 10s ease-in-out infinite alternate;
+            will-change: transform, border-radius;
+        }
+
+        @keyframes ocean-wave {
+            from {
+                border-radius: 48% 52% 0 0 / 20% 26% 0 0;
+                transform: translate3d(-2%, 0, 0) rotate(-2deg);
+            }
+
+            to {
+                border-radius: 52% 48% 0 0 / 25% 19% 0 0;
+                transform: translate3d(2%, -12px, 0) rotate(1deg);
+            }
+        }
+
+        .sea-life {
+            position: absolute;
+            z-index: 0;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .sea-life svg {
+            position: absolute;
+            display: block;
+            height: auto;
+            color: #8edbe8;
+            fill: currentColor;
+            filter: drop-shadow(0 0 12px rgba(100, 214, 230, 0.2));
+        }
+
+        .sea-fish {
+            top: 34%;
+            left: -90px;
+            width: 72px;
+            --creature-opacity: 0.52;
+            animation: fish-swim 28s linear infinite;
+        }
+
+        .sea-fish--small {
+            top: 49%;
+            width: 46px;
+            --creature-opacity: 0.3;
+            animation-duration: 36s;
+            animation-delay: -13s;
+        }
+
+        .sea-fish--third {
+            top: 22%;
+            width: 58px;
+            --creature-opacity: 0.38;
+            animation-duration: 32s;
+            animation-delay: -7s;
+        }
+
+        .sea-life .sea-wreck {
+            top: auto;
+            bottom: 8px;
+            left: 52%;
+            width: clamp(300px, 36vw, 440px);
+            color: #a57952;
+            opacity: 0.82;
+            filter: drop-shadow(0 0 10px rgba(165, 121, 82, 0.22));
+            animation: wreck-drift 12s ease-in-out infinite alternate;
+        }
+
+        .sea-crab {
+            right: -80px;
+            bottom: 34px;
+            width: 54px;
+            --creature-opacity: 0.85;
+            animation: crab-scuttle 24s linear infinite;
+        }
+
+        .sea-life .sea-crab {
+            color: #d32f2f;
+            filter: drop-shadow(0 0 12px rgba(211, 47, 47, 0.35));
+        }
+
+        @keyframes fish-swim {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0);
+            }
+
+            8%,
+            90% {
+                opacity: var(--creature-opacity);
+            }
+
+            25% {
+                transform: translate3d(25vw, -12px, 0);
+            }
+
+            52% {
+                transform: translate3d(52vw, 8px, 0);
+            }
+
+            76% {
+                transform: translate3d(76vw, -9px, 0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(100vw + 180px), 0, 0);
+            }
+        }
+
+        @keyframes wreck-drift {
+            from {
+                transform: translateY(0) rotate(5deg);
+            }
+
+            to {
+                transform: translateY(-4px) rotate(7deg);
+            }
+        }
+
+        @keyframes crab-scuttle {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0);
+            }
+
+            10%,
+            90% {
+                opacity: var(--creature-opacity);
+            }
+
+            30% {
+                transform: translate3d(-30vw, -3px, 0);
+            }
+
+            60% {
+                transform: translate3d(-60vw, 2px, 0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(-100vw - 140px), 0, 0);
+            }
+        }
+
+        logotohome,
+        h1,
+        h2,
+        ol {
+            position: relative;
+            z-index: 1;
+        }
+
+        logotohome {
+            display: inline-flex;
+            width: 58px;
+            height: 58px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(180, 236, 247, 0.45);
+            border-radius: 50%;
+            background: rgba(224, 249, 255, 0.08);
+            transition: background-color 180ms ease, transform 180ms ease;
+        }
+
+        logotohome:hover {
+            background: rgba(111, 205, 222, 0.22);
+            transform: translateY(-2px);
+        }
+
+        logotohome img {
+            display: block;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        h1 {
+            margin: clamp(58px, 11vw, 138px) 0 0 -0.07em;
+            color: #f3fcff;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            font-size: clamp(7rem, 25vw, 20rem);
+            font-weight: 800;
+            letter-spacing: -0.105em;
+            line-height: 0.72;
+            text-shadow: 0 12px 50px rgba(90, 205, 226, 0.18);
+        }
+
+        h2 {
+            margin: clamp(38px, 7vw, 78px) 0 0;
+            padding-bottom: 22px;
+            border-bottom: 1px solid rgba(178, 224, 237, 0.35);
+            color: #d7f0f7;
+            font-size: clamp(1.05rem, 2.4vw, 1.5rem);
+            font-weight: 500;
+            letter-spacing: 0.08em;
+        }
+
+        ol {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 0;
+            padding: 22px 0 0;
+            list-style: none;
+        }
+
+        li a {
+            position: relative;
+            display: flex;
+            min-height: 104px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 22px 24px;
+            border: 1px solid rgba(177, 225, 238, 0.28);
+            background: rgba(210, 242, 250, 0.06);
+            color: #f0fbff;
+            font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+        }
+
+        li a::after {
+            color: #8edbe8;
+            content: "↗";
+            font-size: 1.2rem;
+            transition: transform 180ms ease;
+        }
+
+        li a:hover {
+            transform: translateY(-3px);
+            border-color: rgba(165, 239, 247, 0.75);
+            background: rgba(104, 194, 214, 0.16);
+        }
+
+        li a:hover::after {
+            transform: translate(3px, -3px);
+        }
+
+        .bubble-burst {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble-burst span {
+            position: absolute;
+            bottom: -14px;
+            left: var(--bubble-left);
+            width: var(--bubble-size);
+            height: var(--bubble-size);
+            border: 1px solid rgba(211, 247, 252, 0.9);
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.72), rgba(133, 220, 235, 0.18) 55%, transparent 75%);
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.65);
+            animation: bubble-rise 560ms ease-out var(--bubble-delay) forwards;
+        }
+
+        .bubble-burst span:nth-child(1) {
+            --bubble-left: 16%;
+            --bubble-size: 9px;
+            --bubble-delay: 0ms;
+        }
+
+        .bubble-burst span:nth-child(2) {
+            --bubble-left: 31%;
+            --bubble-size: 6px;
+            --bubble-delay: 45ms;
+        }
+
+        .bubble-burst span:nth-child(3) {
+            --bubble-left: 48%;
+            --bubble-size: 12px;
+            --bubble-delay: 90ms;
+        }
+
+        .bubble-burst span:nth-child(4) {
+            --bubble-left: 64%;
+            --bubble-size: 8px;
+            --bubble-delay: 25ms;
+        }
+
+        .bubble-burst span:nth-child(5) {
+            --bubble-left: 79%;
+            --bubble-size: 10px;
+            --bubble-delay: 75ms;
+        }
+
+        .bubble-burst span:nth-child(6) {
+            --bubble-left: 91%;
+            --bubble-size: 5px;
+            --bubble-delay: 120ms;
+        }
+
+        @keyframes bubble-rise {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0) scale(0.65);
+            }
+
+            18% {
+                opacity: 0.95;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(8px, -92px, 0) scale(1.15);
+            }
+        }
+
+        li a:focus-visible,
+        logotohome a:focus-visible {
+            outline: 2px solid #a7eaf1;
+            outline-offset: 5px;
+        }
+
+        body > br {
+            display: none;
+        }
+
+        @media (max-width: 620px) {
+            body {
+                padding: 24px;
+                padding-bottom: 220px;
+            }
+
+            h1 {
+                font-size: clamp(7rem, 34vw, 12rem);
+            }
+
+            ol {
+                grid-template-columns: 1fr;
+            }
+
+            li a {
+                min-height: 82px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+
+            body::after {
+                animation: none;
+            }
+
+            .sea-life {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="sea-life" aria-hidden="true">
+        <svg class="sea-fish" viewBox="0 0 84 48">
+            <path d="M18 24C31 7 59 7 76 24 59 41 31 41 18 24Z"></path>
+            <path d="M20 24 2 10 5 24 2 38Z"></path>
+            <circle cx="66" cy="21" r="2" fill="#071a2b"></circle>
+        </svg>
+        <svg class="sea-fish sea-fish--small" viewBox="0 0 84 48">
+            <path d="M18 24C31 7 59 7 76 24 59 41 31 41 18 24Z"></path>
+            <path d="M20 24 2 10 5 24 2 38Z"></path>
+            <circle cx="66" cy="21" r="2" fill="#071a2b"></circle>
+        </svg>
+        <svg class="sea-fish sea-fish--third" viewBox="0 0 84 48">
+            <path d="M18 24C31 7 59 7 76 24 59 41 31 41 18 24Z"></path>
+            <path d="M20 24 2 10 5 24 2 38Z"></path>
+            <circle cx="66" cy="21" r="2" fill="#071a2b"></circle>
+        </svg>
+        <svg class="sea-wreck" viewBox="0 0 240 140">
+            <path d="M22 75H218L193 112Q121 132 48 111Z"></path>
+            <path d="M103 74 97 14 106 18 115 73ZM114 68 174 32 169 66Z"></path>
+            <path d="M38 91H201M50 106H190M101 76 85 51 98 47 114 76ZM143 76 150 54 166 48 168 76Z" fill="none" stroke="#071a2b" stroke-opacity="0.35" stroke-width="5"></path>
+        </svg>
+        <svg class="sea-crab" viewBox="0 0 100 80">
+            <path d="M35 42 21 32 13 39M31 49 15 48 8 55M35 56 22 65 15 63M65 42 79 32 87 39M69 49 85 48 92 55M65 56 78 65 85 63" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"></path>
+            <path d="M25 35 17 26 10 29M75 35 83 26 90 29" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"></path>
+            <ellipse cx="50" cy="50" rx="21" ry="16"></ellipse>
+            <path d="M40 37 38 29M60 37 62 29" fill="none" stroke="currentColor" stroke-width="3"></path>
+            <circle cx="38" cy="27" r="4"></circle>
+            <circle cx="62" cy="27" r="4"></circle>
+        </svg>
+    </div>
     <logotohome>
     <a href="./index.html"><img src="./images/0_XBlogo.png" alt=""></a>
     </logotohome>
     <h1>XBP</h1>
-        <h2>相川のXBPポートフォリオ一覧</h2>
+        <h2>かいせーのXBPポートフォリオ一覧</h2>
         <!-- このようにするとコードとして認識されない。（メモができる）-->
         <!--番号付きのリスト-->
         <ol>
@@ -22,6 +463,42 @@
         <br>
         <br>
 
+    <script>
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        if (!prefersReducedMotion) {
+            document.querySelectorAll("ol li a").forEach((link) => {
+                link.addEventListener("click", (event) => {
+                    if (
+                        event.defaultPrevented ||
+                        event.button !== 0 ||
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey ||
+                        (link.target && link.target !== "_self") ||
+                        link.hasAttribute("download")
+                    ) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    if (link.classList.contains("is-bubbling")) {
+                        return;
+                    }
+
+                    link.classList.add("is-bubbling");
+                    const burst = document.createElement("span");
+                    burst.className = "bubble-burst";
+                    burst.setAttribute("aria-hidden", "true");
+                    for (let i = 0; i < 6; i += 1) {
+                        burst.append(document.createElement("span"));
+                    }
+                    link.append(burst);
+                    window.setTimeout(() => window.location.assign(link.href), 680);
+                });
+            });
+        }
+    </script>
 </body>
 </html>
