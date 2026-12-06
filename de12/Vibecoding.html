@@ -1,17 +1,124 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
- 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>バイブコーディング</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f6f7f9;
+            --card: #ffffff;
+            --ink: #24272c;
+            --muted: #667085;
+            --line: #dfe3e8;
+            --accent: #2d6f67;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--paper);
+        }
+
+        body {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 32px 24px 48px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        main {
+            display: block;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+            color: var(--ink);
+            font-size: clamp(24px, 4vw, 34px);
+            line-height: 1.35;
+        }
+
+        h3 {
+            margin: 28px 0 10px;
+            color: var(--accent);
+            font-size: 20px;
+            line-height: 1.45;
+        }
+
+        .instructions {
+            margin-bottom: 36px;
+            padding: 24px 28px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+            box-shadow: 0 8px 24px rgba(36, 39, 44, 0.06);
+        }
+
+        .instructions p {
+            margin: 8px 0 0;
+        }
+
+        .instructions p + p {
+            margin-top: 14px;
+        }
+
+        .code-section h2 {
+            margin-top: 8px;
+        }
+
+        pre {
+            max-height: 70vh;
+            margin: 0 !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 12px !important;
+            background: #fafafa !important;
+            box-shadow: 0 8px 24px rgba(36, 39, 44, 0.06);
+            font-size: 13px !important;
+            line-height: 1.7 !important;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 20px 12px 32px;
+                font-size: 15px;
+            }
+
+            .instructions {
+                padding: 18px;
+                border-radius: 10px;
+            }
+
+            pre {
+                max-height: 65vh;
+                font-size: 12px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <section class="instructions">
     <h2>バイブコーディング</h2><br>
     <h3>どのようなプログラム？</h3><br>
-
+    <p>筋肉トレーニングを通してタローを育成するゲームプログラム。成長をタローの外見とレベルによって感じ取れる。
+    </p>
     <h3>AIに指示したこと</h3><br>
-    筋肉トレーニングを通して育成するゲームを作りたい。
-    部位別に筋肉を鍛えれるように胸、肩、腕、背中、脚の五部位でトレーニングを分けてほしいと指示。
-    しかし、部位別にトレーニングできても実際にはひとつの部位をトレーニングしたらすべての部位が成長してしまったため、特定の部位だけが成長できるようにしてほしいと指示。
-    実際に行うトレーニングの動きを反映してほしいと指示。
-    レベル上限が低く、 すぐにレベルが上がってしまうため、レベル上限を上げてほしいと指示。また、一回のトレーニング完了におけるレベルの上りが速すぎたので一回するごとに1レベル上がるように指示。
+    <p>筋肉トレーニングを通して育成するゲームを作りたい。
+    部位別に筋肉を鍛えれるように胸、肩、腕、背中、脚の五部位でトレーニングを分けてほしいと指示。</p>
+    <p>しかし、部位別にトレーニングできても実際にはひとつの部位をトレーニングしたらすべての部位が成長してしまったため、特定の部位だけが成長できるようにしてほしいと指示。
+    実際に行うトレーニングの動きを反映してほしいと指示。</p>
+    <p>レベル上限が低く、 すぐにレベルが上がってしまうため、レベル上限を上げてほしいと指示。また、一回のトレーニング完了におけるレベルの上りが速すぎたので一回するごとに1レベル上がるように指示。</p>
+    </section>
+    <section class="code-section">
     <h2>プログラミングコード</h2>
  <pre style="background:#FAFAF9;color:#3f3f46;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;font-size:13px;line-height:1.7;padding:16px 18px;margin:0;border-radius:4px;overflow-x:auto;white-space:pre;tab-size:4;-moz-tab-size:4;"><code style="font-family:inherit;background:none;padding:0;"><span style="display:inline-block;width:5em;margin-right:1em;padding-right:0.8em;text-align:right;color:#c4c4cb;border-right:1px solid #e4e4e7;user-select:none;-webkit-user-select:none;">1</span>        <span style="color:#0f766e;">:root</span> <span style="color:#a1a1aa;">{</span>
 <span style="display:inline-block;width:5em;margin-right:1em;padding-right:0.8em;text-align:right;color:#c4c4cb;border-right:1px solid #e4e4e7;user-select:none;-webkit-user-select:none;">2</span>            <span style="color:#4338ca;">color-scheme</span><span style="color:#a1a1aa;">:</span> dark<span style="color:#a1a1aa;">;</span>
@@ -1264,5 +1371,7 @@
 <span style="display:inline-block;width:5em;margin-right:1em;padding-right:0.8em;text-align:right;color:#c4c4cb;border-right:1px solid #e4e4e7;user-select:none;-webkit-user-select:none;">1249</span>        window.<span style="color:#4338ca;">setInterval</span><span style="color:#a1a1aa;">(</span>advanceLife<span style="color:#a1a1aa;">,</span> 6500<span style="color:#a1a1aa;">)</span><span style="color:#a1a1aa;">;</span>
 <span style="display:inline-block;width:5em;margin-right:1em;padding-right:0.8em;text-align:right;color:#c4c4cb;border-right:1px solid #e4e4e7;user-select:none;-webkit-user-select:none;">1250</span>        window.<span style="color:#4338ca;">setInterval</span><span style="color:#a1a1aa;">(</span>updateRoomClock<span style="color:#a1a1aa;">,</span> 30000<span style="color:#a1a1aa;">)</span><span style="color:#a1a1aa;">;</span>
 <span style="display:inline-block;width:5em;margin-right:1em;padding-right:0.8em;text-align:right;color:#c4c4cb;border-right:1px solid #e4e4e7;user-select:none;-webkit-user-select:none;">1251</span>    &lt;/script&gt;</code></pre>
+    </section>
+</main>
 </body>
 </html>
