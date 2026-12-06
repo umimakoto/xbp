@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101812">
+    <title>マッチョ育成ライフ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #101812;
+            --panel: #1a251d;
+            --panel-light: #233128;
+            --lime: #c4f36b;
+            --text: #f3f5ef;
+            --muted: #a4b09f;
+            --line: #334237;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg);
+            background-image:
+                linear-gradient(#ffffff08 1px, transparent 1px),
+                linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text);
+            font-family: "Courier New", "Yu Gothic", Meiryo, monospace;
+        }
+
+        button { font: inherit; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1080px;
+            margin: auto;
+            padding: 22px 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .08em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 0;
+            background: var(--lime);
+            color: #172010;
+            font-size: 20px;
+        }
+
+        .back {
+            color: var(--muted);
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .back:hover { color: var(--lime); }
+
+        main {
+            width: min(100% - 32px, 920px);
+            margin: 32px auto 72px;
+        }
+
+        .intro { margin-bottom: 24px; }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--lime);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .16em;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(30px, 6vw, 48px);
+            letter-spacing: .02em;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+            gap: 16px;
+        }
+
+        .card {
+            border: 2px solid #53634d;
+            border-radius: 2px;
+            background: #1a251d;
+            box-shadow: 5px 5px 0 #080d09;
+        }
+
+        .athlete-card {
+            position: relative;
+            display: flex;
+            min-height: 450px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow: hidden;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .athlete-card::before {
+            display: none;
+        }
+
+        .scene-heading {
+            z-index: 1;
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: #dce8d7;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .room-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-clock { color: var(--muted); font-size: 11px; font-weight: 500; }
+        .scene-heading .level-label { padding: 5px 8px; font-size: 10px; white-space: nowrap; }
+
+        .live-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #ff9a8c;
+            font-size: 10px;
+            letter-spacing: .12em;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff7969;
+            box-shadow: 0 0 9px #ff796980;
+            animation: live-pulse 1.6s ease-in-out infinite;
+        }
+
+        .room-scene {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 3px solid #899378;
+            border-radius: 0;
+            background: #334436;
+            image-rendering: pixelated;
+        }
+
+        .room-scene[data-mood="sleepy"] {
+            background: #253044;
+        }
+
+        .room-art {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            shape-rendering: crispEdges;
+        }
+
+        .activity-bubble {
+            position: absolute;
+            z-index: 2;
+            top: 18px;
+            right: 7%;
+            display: flex;
+            max-width: 56%;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border: 2px solid #a2ae87;
+            border-radius: 0;
+            background: #18251f;
+            color: #f0f3e8;
+            font-size: 11px;
+            line-height: 1.35;
+            box-shadow: 3px 3px 0 #111;
+        }
+
+        .activity-icon { font-size: 16px; }
+
+        .level-label {
+            z-index: 1;
+            padding: 7px 12px;
+            border: 1px solid #536a3e;
+            border-radius: 0;
+            color: var(--lime);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .avatar {
+            position: absolute;
+            z-index: 1;
+            bottom: 6px;
+            left: 50%;
+            width: min(42%, 170px);
+            height: 205px;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .character {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 160px;
+            max-width: 100%;
+            height: 192px;
+            overflow: visible;
+            image-rendering: pixelated;
+            shape-rendering: crispEdges;
+            transform: translateX(-50%);
+        }
+
+        .character .pixel-body {
+            transform-box: fill-box;
+            transform-origin: center;
+            transform: scaleX(.76);
+        }
+
+        .character .chest-muscle,
+        .character .shoulder-muscle,
+        .character .back-muscle,
+        .character .arm-muscle,
+        .character .leg-muscle {
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform .45s steps(4, end);
+        }
+
+        .character .chest-muscle { transform: scaleX(var(--chest-growth, 1)); }
+        .character .shoulder-muscle { transform: scaleX(var(--shoulder-growth, 1)); }
+        .character .back-muscle { transform: scaleX(var(--back-growth, 1)); }
+        .character .arm-muscle { transform: scaleX(var(--arm-growth, 1)); }
+        .character .leg-muscle { transform: scaleX(var(--leg-growth, 1)); }
+
+        .avatar[data-life="wandering"] .character { animation: wander 2.4s steps(4, end) infinite; }
+        .avatar[data-life="wandering"] .leg-left { animation: walk-left .6s steps(2, end) infinite alternate; }
+        .avatar[data-life="wandering"] .leg-right { animation: walk-right .6s steps(2, end) infinite alternate; }
+
+        .avatar[data-life="stretching"] .upper-body {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: life-stretch 2.6s ease-in-out infinite;
+        }
+
+        .avatar[data-life="stretching"] .rest-arms { display: none; }
+        .avatar[data-life="stretching"] .pixel-stretching { display: initial; }
+        .avatar[data-life="reading"] .pixel-arms {
+            transform-box: view-box;
+            transform-origin: 80px 84px;
+            animation: read-book 2.4s steps(2, end) infinite;
+        }
+
+        .avatar[data-life="relaxing"] .pixel-body,
+        .avatar[data-life="reading"] .pixel-body,
+        .avatar[data-life="sleeping"] .pixel-body { animation: breathe 2.8s ease-in-out infinite; }
+
+        .avatar[data-life="sleeping"] .character {
+            transform: translateX(calc(-50% + 28px)) translateY(-34px) rotate(90deg) scale(.72);
+            transform-origin: 50% 70%;
+        }
+
+        .avatar[data-life="eating"] .upper-body { animation: life-stretch .8s ease-in-out 3; }
+        .room-scene[data-mood="sleepy"] .room-art { filter: brightness(.65) saturate(.8); }
+
+        .pixel-prop, .pixel-stretching { display: none; }
+        .room-art .pixel-furniture { display: initial; }
+        .avatar[data-life="reading"] .pixel-reading,
+        .avatar[data-life="eating"] .pixel-eating,
+        .avatar[data-life="sleeping"] .pixel-sleeping,
+        .avatar[data-life="training"] .pixel-training { display: initial; }
+
+        @keyframes live-pulse {
+            50% { opacity: .4; }
+        }
+
+        @keyframes wander {
+            0%, 100% { transform: translateX(-50%) translateX(-5px); }
+            50% { transform: translateX(-50%) translateX(5px); }
+        }
+
+        @keyframes walk-left {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+
+        @keyframes walk-right {
+            from { transform: translateY(-5px); }
+            to { transform: translateY(0); }
+        }
+
+        @keyframes read-book {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes life-stretch {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+
+        @keyframes breathe {
+            0%, 100% { scale: 1 1; }
+            50% { scale: 1 1.015; }
+        }
+
+        .press-routine, .curl-routine, .shoulder-routine, .back-routine { display: none; }
+        .avatar[data-exercise="chest"] .rest-arms,
+        .avatar[data-exercise="arms"] .rest-arms,
+        .avatar[data-exercise="shoulders"] .rest-arms,
+        .avatar[data-exercise="back"] .rest-arms { display: none; }
+        .avatar[data-exercise="chest"] .press-routine,
+        .avatar[data-exercise="arms"] .curl-routine,
+        .avatar[data-exercise="shoulders"] .shoulder-routine,
+        .avatar[data-exercise="back"] .back-routine { display: initial; }
+
+        .avatar[data-exercise="chest"] .press-routine {
+            animation: chest-press 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="shoulders"] .overhead-press {
+            animation: overhead-press 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="back"] .upper-body {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: bent-over-row 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="back"] .back-routine {
+            animation: back-row 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="legs"] .upper-body {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: squat-body 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="legs"] .leg-left {
+            transform-box: view-box;
+            transform-origin: 64px 120px;
+            animation: squat-left 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="legs"] .leg-right {
+            transform-box: view-box;
+            transform-origin: 96px 120px;
+            animation: squat-right 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="arms"] .curl-left {
+            transform-box: view-box;
+            transform-origin: 48px 80px;
+            animation: curl-left 1.2s ease-in-out 2;
+        }
+
+        .avatar[data-exercise="arms"] .curl-right {
+            transform-box: view-box;
+            transform-origin: 112px 80px;
+            animation: curl-right 1.2s ease-in-out 2;
+        }
+
+        @keyframes chest-press {
+            0%, 100% { transform: translateY(0); }
+            48%, 65% { transform: translateY(-27px); }
+        }
+
+        @keyframes overhead-press {
+            0%, 100% { transform: translateY(8px); }
+            48%, 65% { transform: translateY(-12px); }
+        }
+
+        @keyframes bent-over-row {
+            0%, 100% { transform: translateY(0) skewY(0); }
+            48%, 65% { transform: translateY(5px) skewY(4deg); }
+        }
+
+        @keyframes back-row {
+            0%, 100% { transform: translateY(0); }
+            48%, 65% { transform: translateY(-10px); }
+        }
+
+        @keyframes squat-body {
+            0%, 100% { transform: translateY(0); }
+            48%, 65% { transform: translateY(8px); }
+        }
+
+        @keyframes squat-left {
+            0%, 100% { transform: rotate(0); }
+            48%, 65% { transform: translateY(-5px); }
+        }
+
+        @keyframes squat-right {
+            0%, 100% { transform: rotate(0); }
+            48%, 65% { transform: translateY(5px); }
+        }
+
+        @keyframes curl-left {
+            0%, 100% { transform: rotate(0); }
+            48%, 65% { transform: translateY(-20px); }
+        }
+
+        @keyframes curl-right {
+            0%, 100% { transform: rotate(0); }
+            48%, 65% { transform: translateY(-20px); }
+        }
+
+        .athlete-name {
+            z-index: 1;
+            margin: 0 0 3px;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .athlete-caption {
+            z-index: 1;
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stats-card { padding: 22px; }
+        .card-title { margin: 0 0 18px; font-size: 15px; font-weight: 800; }
+        .stat { margin-bottom: 20px; }
+
+        .stat-heading {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .stat-value { font-weight: 800; }
+        .stat-unit { color: var(--muted); font-size: 12px; }
+
+        .meter {
+            height: 10px;
+            overflow: hidden;
+            border: 2px solid #53634d;
+            border-radius: 0;
+            background: #101812;
+        }
+
+        .meter-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 0;
+            background: repeating-linear-gradient(90deg, #83c743 0 8px, var(--lime) 8px 12px);
+            transition: width .35s steps(8, end);
+        }
+
+        .meter-fill.energy { background: repeating-linear-gradient(90deg, #39b8a0 0 8px, #7be6c7 8px 12px); }
+        .meter-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+        .muscle-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px 8px;
+            color: #dce8d7;
+        }
+        .muscle-breakdown span { white-space: nowrap; }
+        .muscle-breakdown b { color: var(--lime); }
+
+        .goal {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 14px;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            background: #111a14;
+            font-size: 12px;
+        }
+
+        .goal strong { color: var(--lime); }
+        .training { margin-top: 20px; }
+
+        .training-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin: 0 2px 12px;
+        }
+
+        .training-heading h2 { margin: 0; font-size: 18px; }
+        .training-heading span { color: var(--muted); font-size: 12px; }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .action {
+            min-height: 125px;
+            padding: 16px;
+            border: 2px solid var(--line);
+            border-radius: 0;
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 4px 4px 0 #080d09;
+            transition: border-color .15s, background .15s, transform .15s;
+        }
+
+        .action:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            border-color: #91bb54;
+            background: var(--panel-light);
+            box-shadow: 6px 6px 0 #080d09;
+        }
+
+        .action:disabled { cursor: not-allowed; opacity: .48; }
+        .action-icon { display: block; margin-bottom: 8px; font-size: 25px; }
+        .action-name { display: block; font-size: 14px; font-weight: 800; }
+        .action-detail { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; }
+
+        .recovery-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+        .recovery {
+            flex: 1;
+            min-height: 48px;
+            border: 2px solid #49634a;
+            border-radius: 0;
+            background: #18271e;
+            color: #c5e8bd;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 #080d09;
+        }
+
+        .recovery:hover:not(:disabled) { background: #243a2b; }
+        .recovery:disabled { cursor: not-allowed; opacity: .45; }
+
+        .message {
+            min-height: 48px;
+            margin: 14px 0 0;
+            padding: 13px 15px;
+            border: 2px solid var(--line);
+            border-radius: 0;
+            background: #141d17;
+            color: #d7e3d1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .message[data-kind="success"] { border-color: #587843; }
+        .message[data-kind="warning"] { border-color: #8d7442; color: #f2d89e; }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .reset {
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 11px;
+            text-decoration: underline;
+        }
+
+        button:focus-visible, a:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+
+        @media (max-width: 680px) {
+            .topbar { padding: 16px; }
+            main { margin-top: 24px; }
+            .dashboard { grid-template-columns: 1fr; }
+            .athlete-card { min-height: 440px; }
+            .room-scene { height: 300px; }
+        }
+
+        @media (max-width: 430px) {
+            .actions { grid-template-columns: 1fr; }
+            .action {
+                display: grid;
+                min-height: 76px;
+                grid-template-columns: 38px 1fr;
+                align-items: center;
+                column-gap: 10px;
+                padding: 12px 15px;
+            }
+            .action-icon { grid-row: span 2; margin: 0; }
+            .action-detail { margin-top: 3px; }
+            .stats-card { padding: 18px; }
+            .footer { align-items: flex-start; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">💪</span>
+            <span>MUSCLE LIFE ROOM</span>
+        </div>
+        <a class="back" href="./index.html">演習ノートへ ↗</a>
+    </header>
+
+    <main>
+        <section class="intro" aria-labelledby="pageTitle">
+            <p class="eyebrow">A LITTLE LIFE, A LOT OF MUSCLE</p>
+            <h1 id="pageTitle">マッチョ育成ライフ</h1>
+            <p class="subtitle">細身のタローが暮らす部屋をのぞいてみよう。ごはんやトレーニングに誘いながら、成長を見守ってね。</p>
+        </section>
+
+        <section class="dashboard" aria-label="タローの暮らしと育成状況">
+            <div class="card athlete-card">
+                <div class="scene-heading">
+                    <span class="room-heading">🏠 タローの部屋 <span class="room-clock" id="roomClock"></span></span>
+                    <span class="level-label" id="levelLabel">LV.1 · 細身</span>
+                    <span class="live-tag"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+                </div>
+                <div class="room-scene" id="roomScene" aria-label="タローが自由に過ごす部屋">
+                    <svg class="room-art" viewBox="0 0 520 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="520" height="420" fill="#26372f"/>
+                        <polygon points="20,25 260,88 260,256 20,192" fill="#748368" stroke="#27352e" stroke-width="8"/>
+                        <polygon points="260,88 500,22 500,192 260,256" fill="#5b6d59" stroke="#27352e" stroke-width="8"/>
+                        <polygon points="20,192 260,256 500,192 260,412" fill="#a58d60" stroke="#27352e" stroke-width="8"/>
+                        <path d="M20 192l240 64 240-64M260 256v156M80 208l180 49m-100-27 180 49m-100-27 100 27" fill="none" stroke="#84724e" stroke-width="4"/>
+                        <g class="pixel-furniture">
+                            <polygon points="50,58 123,77 123,141 50,122" fill="#34483f" stroke="#26352e" stroke-width="8"/>
+                            <polygon points="58,66 115,81 115,131 58,116" fill="#a1cfb1"/>
+                            <path d="M86 73v50M57 94l59 15" stroke="#526f5d" stroke-width="6"/>
+                            <polygon points="328,60 414,37 414,103 328,127" fill="#3c4b40" stroke="#27352e" stroke-width="8"/>
+                            <polygon points="337,68 406,49 406,96 337,116" fill="#d8c895"/>
+                            <rect x="351" y="77" width="34" height="8" fill="#587258"/>
+                            <rect x="377" y="87" width="8" height="22" fill="#587258"/>
+                            <polygon points="55,160 118,177 118,187 55,170" fill="#70513a"/>
+                            <rect x="65" y="142" width="10" height="27" fill="#bd7e49"/>
+                            <rect x="81" y="147" width="10" height="26" fill="#66835f"/>
+                            <rect x="97" y="151" width="10" height="27" fill="#d6b458"/>
+                            <polygon points="345,205 416,185 477,213 407,235" fill="#50423c" stroke="#29362e" stroke-width="6"/>
+                            <polygon points="345,205 407,235 407,276 345,246" fill="#34473f" stroke="#29362e" stroke-width="6"/>
+                            <polygon points="407,235 477,213 477,253 407,276" fill="#44594a" stroke="#29362e" stroke-width="6"/>
+                            <polygon points="356,204 417,188 461,209 401,228" fill="#d2c8a4"/>
+                            <polygon points="365,200 392,193 411,201 384,209" fill="#eee4c6"/>
+                            <polygon points="84,268 133,255 162,267 111,281" fill="#53664c"/>
+                            <polygon points="84,268 111,281 111,316 84,303" fill="#34483a"/>
+                            <polygon points="111,281 162,267 162,302 111,316" fill="#405741"/>
+                            <rect x="112" y="243" width="8" height="24" fill="#44623f"/>
+                            <rect x="133" y="237" width="8" height="27" fill="#44623f"/>
+                            <rect x="104" y="235" width="24" height="8" fill="#659151"/>
+                            <rect x="127" y="228" width="24" height="8" fill="#659151"/>
+                            <polygon points="389,297 426,287 447,298 409,309" fill="#3c5440"/>
+                            <polygon points="409,309 447,298 447,344 409,356" fill="#263b32"/>
+                            <rect x="413" y="274" width="8" height="22" fill="#d0b367"/>
+                            <rect x="405" y="266" width="24" height="8" fill="#d0b367"/>
+                        </g>
+                    </svg>
+                    <div class="activity-bubble" aria-live="polite">
+                        <span class="activity-icon" id="activityIcon" aria-hidden="true">🚶</span>
+                        <span id="activityText">部屋を散歩中</span>
+                    </div>
+                    <div class="avatar" id="avatar" data-level="1" data-life="wandering" data-exercise="idle" role="img" aria-label="細身のタロー">
+                        <svg class="character" viewBox="0 0 160 192" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-labelledby="characterTitle">
+                            <title id="characterTitle">タローのピクセルアート</title>
+                            <rect x="48" y="180" width="64" height="8" fill="#39443a"/>
+                            <g class="pixel-body">
+                            <g class="pixel-legs">
+                                <g class="leg-left">
+                                    <g class="leg-muscle">
+                                        <rect x="56" y="124" width="24" height="16" fill="#314638"/>
+                                        <rect x="60" y="140" width="16" height="20" fill="#d79562"/>
+                                        <rect x="64" y="160" width="12" height="20" fill="#c47d54"/>
+                                        <rect x="48" y="176" width="28" height="8" fill="#303f3b"/>
+                                        <rect x="48" y="176" width="8" height="4" fill="#718475"/>
+                                    </g>
+                                </g>
+                                <g class="leg-right">
+                                    <g class="leg-muscle">
+                                        <rect x="80" y="124" width="24" height="16" fill="#314638"/>
+                                        <rect x="84" y="140" width="16" height="20" fill="#d79562"/>
+                                        <rect x="84" y="160" width="12" height="20" fill="#c47d54"/>
+                                        <rect x="84" y="176" width="28" height="8" fill="#303f3b"/>
+                                        <rect x="104" y="176" width="8" height="4" fill="#718475"/>
+                                    </g>
+                                </g>
+                            </g>
+                            <g class="upper-body">
+                                <g class="pixel-build">
+                                    <g class="pixel-arms rest-arms">
+                                        <g class="arm-muscle">
+                                            <rect x="36" y="64" width="20" height="16" fill="#bf7954"/>
+                                            <rect x="40" y="64" width="12" height="16" fill="#e5a36d"/>
+                                            <rect x="32" y="80" width="20" height="20" fill="#bf7954"/>
+                                            <rect x="36" y="80" width="12" height="20" fill="#e5a36d"/>
+                                            <rect x="40" y="100" width="16" height="20" fill="#bf7954"/>
+                                            <rect x="44" y="100" width="8" height="20" fill="#e5a36d"/>
+                                            <rect x="40" y="120" width="16" height="8" fill="#e5a36d"/>
+                                        </g>
+                                        <g class="arm-muscle">
+                                            <rect x="104" y="64" width="20" height="16" fill="#bf7954"/>
+                                            <rect x="108" y="64" width="12" height="16" fill="#e5a36d"/>
+                                            <rect x="108" y="80" width="20" height="20" fill="#bf7954"/>
+                                            <rect x="112" y="80" width="12" height="20" fill="#e5a36d"/>
+                                            <rect x="104" y="100" width="16" height="20" fill="#bf7954"/>
+                                            <rect x="108" y="100" width="8" height="20" fill="#e5a36d"/>
+                                            <rect x="104" y="120" width="16" height="8" fill="#e5a36d"/>
+                                        </g>
+                                    </g>
+                                    <g class="pixel-stretching">
+                                        <g class="arm-muscle">
+                                            <rect x="40" y="40" width="12" height="24" fill="#bf7954"/>
+                                            <rect x="44" y="40" width="8" height="20" fill="#e5a36d"/>
+                                            <rect x="36" y="32" width="12" height="8" fill="#e5a36d"/>
+                                        </g>
+                                        <g class="arm-muscle">
+                                            <rect x="108" y="40" width="12" height="24" fill="#bf7954"/>
+                                            <rect x="108" y="40" width="8" height="20" fill="#e5a36d"/>
+                                            <rect x="112" y="32" width="12" height="8" fill="#e5a36d"/>
+                                        </g>
+                                    </g>
+                                    <g class="shoulder-muscle">
+                                        <rect x="48" y="60" width="12" height="20" fill="#bf7954"/>
+                                        <rect x="52" y="64" width="8" height="12" fill="#e5a36d"/>
+                                        <rect x="100" y="60" width="12" height="20" fill="#bf7954"/>
+                                        <rect x="100" y="64" width="8" height="12" fill="#e5a36d"/>
+                                    </g>
+                                    <g class="torso">
+                                        <g class="back-muscle">
+                                            <rect x="48" y="68" width="16" height="32" fill="#a86649"/>
+                                            <rect x="52" y="72" width="12" height="20" fill="#c47d54"/>
+                                            <rect x="96" y="68" width="16" height="32" fill="#a86649"/>
+                                            <rect x="96" y="72" width="12" height="20" fill="#c47d54"/>
+                                        </g>
+                                        <g class="chest-muscle">
+                                            <rect x="64" y="48" width="32" height="20" fill="#c47d54"/>
+                                            <rect x="56" y="64" width="48" height="52" fill="#bf7954"/>
+                                            <rect x="60" y="64" width="40" height="48" fill="#e5a36d"/>
+                                            <rect class="muscle-detail" x="64" y="72" width="16" height="12" fill="#f2bc7e"/>
+                                            <rect class="muscle-detail" x="80" y="72" width="16" height="12" fill="#f2bc7e"/>
+                                            <rect class="muscle-detail" x="76" y="72" width="8" height="24" fill="#c47d54"/>
+                                            <rect class="muscle-detail" x="68" y="92" width="8" height="8" fill="#d79562"/>
+                                            <rect class="muscle-detail" x="84" y="92" width="8" height="8" fill="#d79562"/>
+                                        </g>
+                                        <rect x="56" y="108" width="48" height="16" fill="#304538"/>
+                                        <rect x="76" y="108" width="8" height="16" fill="#668059"/>
+                                        <rect x="56" y="116" width="48" height="8" fill="#293a31"/>
+                                    </g>
+                                </g>
+                                <rect x="72" y="40" width="16" height="16" fill="#c47d54"/>
+                                <rect x="64" y="20" width="32" height="28" fill="#bf7954"/>
+                                <rect x="68" y="24" width="24" height="20" fill="#e5a36d"/>
+                                <rect x="56" y="28" width="8" height="12" fill="#bf7954"/>
+                                <rect x="96" y="28" width="8" height="12" fill="#bf7954"/>
+                                <rect x="64" y="12" width="32" height="12" fill="#49352d"/>
+                                <rect x="56" y="20" width="12" height="8" fill="#49352d"/>
+                                <rect x="92" y="20" width="12" height="8" fill="#49352d"/>
+                                <rect x="68" y="32" width="4" height="4" fill="#30241f"/>
+                                <rect x="88" y="32" width="4" height="4" fill="#30241f"/>
+                                <rect x="80" y="36" width="4" height="8" fill="#c47d54"/>
+                                <rect x="72" y="44" width="16" height="4" fill="#914c43"/>
+                            </g>
+                            </g>
+                            <g class="press-routine">
+                                <rect x="24" y="64" width="112" height="8" fill="#d1d8ce"/>
+                                <rect x="28" y="52" width="12" height="32" fill="#829088"/>
+                                <rect x="44" y="56" width="8" height="24" fill="#63746b"/>
+                                <rect x="120" y="56" width="8" height="24" fill="#63746b"/>
+                                <rect x="132" y="52" width="12" height="32" fill="#829088"/>
+                                <rect x="44" y="64" width="12" height="28" fill="#d79562"/>
+                                <rect x="104" y="64" width="12" height="28" fill="#d79562"/>
+                                <rect x="40" y="64" width="8" height="8" fill="#e5a36d"/>
+                                <rect x="112" y="64" width="8" height="8" fill="#e5a36d"/>
+                            </g>
+                            <g class="shoulder-routine">
+                                <g class="overhead-press">
+                                    <g class="arm-muscle">
+                                        <rect x="40" y="32" width="12" height="24" fill="#bf7954"/>
+                                        <rect x="44" y="32" width="8" height="20" fill="#e5a36d"/>
+                                    </g>
+                                    <g class="arm-muscle">
+                                        <rect x="108" y="32" width="12" height="24" fill="#bf7954"/>
+                                        <rect x="108" y="32" width="8" height="20" fill="#e5a36d"/>
+                                    </g>
+                                    <rect x="32" y="20" width="24" height="8" fill="#9daea1"/>
+                                    <rect x="36" y="16" width="8" height="16" fill="#69796f"/>
+                                    <rect x="48" y="16" width="8" height="16" fill="#69796f"/>
+                                    <rect x="104" y="20" width="24" height="8" fill="#9daea1"/>
+                                    <rect x="104" y="16" width="8" height="16" fill="#69796f"/>
+                                    <rect x="116" y="16" width="8" height="16" fill="#69796f"/>
+                                </g>
+                            </g>
+                            <g class="back-routine">
+                                <rect x="44" y="108" width="72" height="8" fill="#9daea1"/>
+                                <rect x="36" y="100" width="12" height="24" fill="#69796f"/>
+                                <rect x="112" y="100" width="12" height="24" fill="#69796f"/>
+                                <g class="arm-muscle">
+                                    <rect x="48" y="104" width="8" height="20" fill="#bf7954"/>
+                                    <rect x="52" y="104" width="4" height="16" fill="#e5a36d"/>
+                                </g>
+                                <g class="arm-muscle">
+                                    <rect x="104" y="104" width="8" height="20" fill="#bf7954"/>
+                                    <rect x="104" y="104" width="4" height="16" fill="#e5a36d"/>
+                                </g>
+                            </g>
+                            <g class="curl-routine">
+                                <rect x="40" y="64" width="16" height="16" fill="#d79562"/>
+                                <rect x="104" y="64" width="16" height="16" fill="#d79562"/>
+                                <g class="curl-left">
+                                    <g class="arm-muscle">
+                                        <rect x="40" y="80" width="12" height="24" fill="#bf7954"/>
+                                        <rect x="44" y="80" width="8" height="20" fill="#e5a36d"/>
+                                        <rect x="32" y="100" width="28" height="8" fill="#9daea1"/>
+                                        <rect x="28" y="96" width="8" height="16" fill="#69796f"/>
+                                        <rect x="56" y="96" width="8" height="16" fill="#69796f"/>
+                                    </g>
+                                </g>
+                                <g class="curl-right">
+                                    <g class="arm-muscle">
+                                        <rect x="108" y="80" width="12" height="24" fill="#bf7954"/>
+                                        <rect x="108" y="80" width="8" height="20" fill="#e5a36d"/>
+                                        <rect x="100" y="100" width="28" height="8" fill="#9daea1"/>
+                                        <rect x="96" y="96" width="8" height="16" fill="#69796f"/>
+                                        <rect x="124" y="96" width="8" height="16" fill="#69796f"/>
+                                    </g>
+                                </g>
+                            </g>
+                            <g class="pixel-prop pixel-reading">
+                                <rect x="108" y="100" width="24" height="20" fill="#41362d"/>
+                                <rect x="112" y="104" width="8" height="12" fill="#f0d26c"/>
+                                <rect x="120" y="104" width="8" height="12" fill="#d66e58"/>
+                            </g>
+                            <g class="pixel-prop pixel-eating">
+                                <rect x="104" y="96" width="28" height="8" fill="#e0e0c3"/>
+                                <rect x="108" y="104" width="20" height="8" fill="#c87d4b"/>
+                                <rect x="112" y="88" width="12" height="8" fill="#e6c45f"/>
+                                <rect x="116" y="84" width="4" height="4" fill="#7fa258"/>
+                            </g>
+                            <g class="pixel-prop pixel-sleeping">
+                                <rect x="112" y="20" width="8" height="4" fill="#d9e7ad"/>
+                                <rect x="120" y="24" width="8" height="4" fill="#d9e7ad"/>
+                                <rect x="112" y="28" width="16" height="4" fill="#d9e7ad"/>
+                            </g>
+                            <g class="pixel-prop pixel-training">
+                                <rect x="40" y="28" width="8" height="8" fill="#f2cb62"/>
+                                <rect x="48" y="20" width="8" height="8" fill="#f2cb62"/>
+                                <rect x="112" y="36" width="8" height="8" fill="#f2cb62"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+                <p class="athlete-name" id="athleteName">タロー</p>
+                <p class="athlete-caption" id="athleteCaption">細身のタロー。今日から見守ってみよう。</p>
+            </div>
+
+            <div class="card stats-card">
+                <h2 class="card-title">タローの成長メーター</h2>
+                <div class="stat">
+                    <div class="stat-heading">
+                        <span>🏆 レベル</span>
+                        <span class="stat-value"><span id="levelValue">1</span><span class="stat-unit"> / 100</span></span>
+                    </div>
+                    <div class="meter" role="progressbar" aria-label="レベル" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" id="levelMeter">
+                        <div class="meter-fill" id="levelFill"></div>
+                    </div>
+                    <div class="meter-note muscle-breakdown" id="muscleBreakdown" aria-label="部位別の筋肉ポイント">
+                        <span>胸 <b id="chestValue">0</b> pt</span>
+                        <span>肩 <b id="shouldersValue">0</b> pt</span>
+                        <span>背中 <b id="backValue">0</b> pt</span>
+                        <span>脚 <b id="legsValue">0</b> pt</span>
+                        <span>腕 <b id="armsValue">0</b> pt</span>
+                    </div>
+                    <p class="meter-note" id="levelProgress">次のトレーニングでレベル2</p>
+                </div>
+                <div class="stat">
+                    <div class="stat-heading">
+                        <span>⚡ スタミナ</span>
+                        <span class="stat-value"><span id="energyValue">100</span><span class="stat-unit"> / 100</span></span>
+                    </div>
+                    <div class="meter" role="progressbar" aria-label="スタミナ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="energyMeter">
+                        <div class="meter-fill energy" id="energyFill"></div>
+                    </div>
+                    <p class="meter-note">スタミナが足りないとトレーニングできません</p>
+                </div>
+                <div class="goal">
+                    <span>🎯 今回の目標</span>
+                    <strong id="goalText">レベル100</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="training" aria-labelledby="trainingTitle">
+            <div class="training-heading">
+                <h2 id="trainingTitle">タローに声をかける</h2>
+                <span>自由に過ごす彼を応援しよう</span>
+            </div>
+            <div class="actions">
+                <button class="action" type="button" data-action="chest">
+                    <span class="action-icon" aria-hidden="true">🏋️</span>
+                    <span class="action-name">胸トレに誘う</span>
+                    <span class="action-detail">ベンチプレス　+12 pt / -25 ⚡</span>
+                </button>
+                <button class="action" type="button" data-action="shoulders">
+                    <span class="action-icon" aria-hidden="true">🙌</span>
+                    <span class="action-name">肩トレに誘う</span>
+                    <span class="action-detail">ショルダープレス　+10 pt / -25 ⚡</span>
+                </button>
+                <button class="action" type="button" data-action="arms">
+                    <span class="action-icon" aria-hidden="true">💪</span>
+                    <span class="action-name">腕トレに誘う</span>
+                    <span class="action-detail">ダンベルカール　+9 pt / -18 ⚡</span>
+                </button>
+                <button class="action" type="button" data-action="back">
+                    <span class="action-icon" aria-hidden="true">🚣</span>
+                    <span class="action-name">背中トレに誘う</span>
+                    <span class="action-detail">ダンベルロー　+12 pt / -28 ⚡</span>
+                </button>
+                <button class="action" type="button" data-action="legs">
+                    <span class="action-icon" aria-hidden="true">🦵</span>
+                    <span class="action-name">脚トレに誘う</span>
+                    <span class="action-detail">スクワット　+15 pt / -35 ⚡</span>
+                </button>
+            </div>
+            <div class="recovery-actions">
+                <button class="recovery" id="proteinButton" type="button">🍙 ごはんをあげる　スタミナ +30</button>
+                <button class="recovery" id="restButton" type="button">🛋️ 休憩に誘う　スタミナ +45</button>
+            </div>
+            <p class="message" id="message" role="status" aria-live="polite">タローは自由に暮らしています。気が向いたら食事や運動に誘ってみてね。</p>
+        </section>
+
+        <footer class="footer">
+            <span>育成状況はこのブラウザーに自動保存されます。</span>
+            <button class="reset" id="resetButton" type="button">最初からやり直す</button>
+        </footer>
+    </main>
+
+    <script>
+        const SAVE_KEY = "muscle-training-game-v1";
+        const LEVEL_CAP = 100;
+        const MUSCLE_POINT_CAP = 100;
+        const muscleGroups = ["chest", "shoulders", "back", "legs", "arms"];
+        const levels = [
+            { level: 1, name: "細身", caption: "最初は細身。のんびり見守ってね。" },
+            { level: 20, name: "普通体型", caption: "少しずつ食べて、普通体型に近づいてきた。" },
+            { level: 40, name: "引き締まってきた", caption: "鍛えた部位が育ち、体つきが変わってきた！" },
+            { level: 60, name: "マッチョ", caption: "たくましいマッチョに成長中！" },
+            { level: 80, name: "ゴリマッチョ", caption: "全身が鍛えられてきた！" },
+            { level: 100, name: "ゴリマッチョ", caption: "レベル100到達！立派なマッチョに成長！" }
+        ];
+        const workouts = {
+            chest: { name: "胸トレ", icon: "🏋️", musclePoints: 12, energy: 25 },
+            shoulders: { name: "肩トレ", icon: "🙌", musclePoints: 10, energy: 25 },
+            arms: { name: "腕トレ", icon: "💪", musclePoints: 9, energy: 18 },
+            back: { name: "背中トレ", icon: "🚣", musclePoints: 12, energy: 28 },
+            legs: { name: "脚トレ", icon: "🦵", musclePoints: 15, energy: 35 }
+        };
+        const growthScale = points => points === 0 ? 1 : 1.12 + points / MUSCLE_POINT_CAP * 0.75;
+        const routines = [
+            { life: "wandering", icon: "🚶", text: "部屋を散歩中" },
+            { life: "stretching", icon: "🤸", text: "気持ちよくストレッチ中" },
+            { life: "reading", icon: "📖", text: "本を読んでひと休み" },
+            { life: "eating", icon: "🍙", text: "ごはんを食べている" },
+            { life: "relaxing", icon: "☕", text: "ソファでのんびり" },
+            { life: "sleeping", icon: "💤", text: "お昼寝中", mood: "sleepy" }
+        ];
+        const moments = {
+            meal: { life: "eating", icon: "🍙", text: "ごはんをおいしそうに食べている" },
+            rest: { life: "relaxing", icon: "🛋️", text: "ソファでくつろいでいる" }
+        };
+        const freshState = () => ({ level: 1, energy: 100, chest: 0, shoulders: 0, back: 0, legs: 0, arms: 0 });
+        let state = freshState();
+        let workoutTimer;
+        let activityTimer;
+        let routineIndex = 0;
+
+        const elements = {
+            levelValue: document.getElementById("levelValue"),
+            energyValue: document.getElementById("energyValue"),
+            levelFill: document.getElementById("levelFill"),
+            energyFill: document.getElementById("energyFill"),
+            levelMeter: document.getElementById("levelMeter"),
+            muscleGroupValues: {
+                chest: document.getElementById("chestValue"),
+                shoulders: document.getElementById("shouldersValue"),
+                back: document.getElementById("backValue"),
+                legs: document.getElementById("legsValue"),
+                arms: document.getElementById("armsValue")
+            },
+            energyMeter: document.getElementById("energyMeter"),
+            levelProgress: document.getElementById("levelProgress"),
+            levelLabel: document.getElementById("levelLabel"),
+            avatar: document.getElementById("avatar"),
+            activityIcon: document.getElementById("activityIcon"),
+            activityText: document.getElementById("activityText"),
+            roomScene: document.getElementById("roomScene"),
+            roomClock: document.getElementById("roomClock"),
+            athleteName: document.getElementById("athleteName"),
+            athleteCaption: document.getElementById("athleteCaption"),
+            message: document.getElementById("message"),
+            proteinButton: document.getElementById("proteinButton"),
+            restButton: document.getElementById("restButton"),
+            workoutButtons: [...document.querySelectorAll("[data-action]")]
+        };
+
+        function setMessage(text, kind) {
+            elements.message.textContent = text;
+            elements.message.dataset.kind = kind || "info";
+        }
+
+        function setActivity(activity) {
+            elements.avatar.dataset.life = activity.life;
+            elements.activityIcon.textContent = activity.icon;
+            elements.activityText.textContent = activity.text;
+            elements.roomScene.dataset.mood = activity.mood || "bright";
+        }
+
+        function showRoutine() {
+            setActivity(routines[routineIndex]);
+        }
+
+        function advanceLife() {
+            if (elements.avatar.dataset.exercise !== "idle" || activityTimer) return;
+            routineIndex = (routineIndex + 1) % routines.length;
+            showRoutine();
+        }
+
+        function showMoment(activity) {
+            window.clearTimeout(activityTimer);
+            setActivity(activity);
+            activityTimer = window.setTimeout(() => {
+                activityTimer = undefined;
+                showRoutine();
+            }, 3000);
+        }
+
+        function updateRoomClock() {
+            elements.roomClock.textContent = new Date().toLocaleTimeString("ja-JP", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+                return true;
+            } catch {
+                setMessage("保存できませんでした。このページを閉じると育成状況が消える可能性があります。", "warning");
+                return false;
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(SAVE_KEY);
+                if (!saved) return;
+                const parsed = JSON.parse(saved);
+                const level = parsed.level === undefined && Number.isInteger(parsed.muscle)
+                    ? Math.max(1, parsed.muscle)
+                    : parsed.level;
+                if (
+                    Number.isInteger(level) && level >= 1 && level <= LEVEL_CAP &&
+                    Number.isInteger(parsed.energy) && parsed.energy >= 0 && parsed.energy <= 100 &&
+                    muscleGroups.every(group =>
+                        parsed[group] === undefined || (Number.isInteger(parsed[group]) && parsed[group] >= 0 && parsed[group] <= MUSCLE_POINT_CAP)
+                    )
+                ) {
+                    const isLegacySave = muscleGroups.every(group => parsed[group] === undefined);
+                    const legacyMusclePoints = Number.isInteger(parsed.muscle) ? parsed.muscle : 0;
+                    const legacyGroupPoints = Math.floor(legacyMusclePoints / muscleGroups.length);
+                    const legacyRemainder = legacyMusclePoints % muscleGroups.length;
+                    const readGroup = (group, index) => parsed[group] !== undefined
+                        ? parsed[group]
+                        : isLegacySave ? legacyGroupPoints + (index < legacyRemainder ? 1 : 0) : 0;
+                    state = {
+                        ...freshState(),
+                        level,
+                        energy: parsed.energy,
+                        chest: readGroup("chest", 0),
+                        shoulders: readGroup("shoulders", 1),
+                        back: readGroup("back", 2),
+                        legs: readGroup("legs", 3),
+                        arms: readGroup("arms", 4)
+                    };
+                    if (
+                        parsed.level === undefined ||
+                        parsed.muscle !== undefined ||
+                        muscleGroups.some(group => parsed[group] === undefined)
+                    ) {
+                        saveState();
+                    }
+                } else {
+                    localStorage.removeItem(SAVE_KEY);
+                    setMessage("保存データを読み込めなかったため、新しくスタートしました。", "warning");
+                }
+            } catch {
+                setMessage("保存データにアクセスできません。ページを閉じると育成状況が消える可能性があります。", "warning");
+            }
+        }
+
+        function update() {
+            const levelNumber = state.level;
+            const level = levels.reduce((current, milestone) => levelNumber >= milestone.level ? milestone : current, levels[0]);
+            const isComplete = state.level >= LEVEL_CAP;
+
+            elements.levelValue.textContent = state.level;
+            elements.energyValue.textContent = state.energy;
+            elements.levelFill.style.width = `${state.level}%`;
+            elements.energyFill.style.width = `${state.energy}%`;
+            elements.levelMeter.setAttribute("aria-valuenow", state.level);
+            elements.energyMeter.setAttribute("aria-valuenow", state.energy);
+            Object.entries(elements.muscleGroupValues).forEach(([group, element]) => {
+                element.textContent = state[group];
+            });
+            elements.avatar.style.setProperty("--chest-growth", growthScale(state.chest).toFixed(3));
+            elements.avatar.style.setProperty("--shoulder-growth", growthScale(state.shoulders).toFixed(3));
+            elements.avatar.style.setProperty("--back-growth", growthScale(state.back).toFixed(3));
+            elements.avatar.style.setProperty("--arm-growth", growthScale(state.arms).toFixed(3));
+            elements.avatar.style.setProperty("--leg-growth", growthScale(state.legs).toFixed(3));
+            elements.levelLabel.textContent = `LV.${levelNumber} · ${level.name}`;
+            elements.avatar.dataset.level = levelNumber;
+            elements.avatar.setAttribute("aria-label", levelNumber === 1 ? "細身のタロー" : `${level.name}体型のタロー`);
+            elements.athleteName.textContent = "タロー";
+            elements.athleteCaption.textContent = level.caption;
+            elements.levelProgress.textContent = isComplete
+                ? `レベル${LEVEL_CAP}到達！すばらしいトレーニング！`
+                : `次のトレーニングでレベル${levelNumber + 1}`;
+            elements.workoutButtons.forEach(button => {
+                const workout = workouts[button.dataset.action];
+                button.disabled = isComplete || state.energy < workout.energy;
+            });
+            elements.proteinButton.disabled = isComplete || state.energy === 100;
+            elements.restButton.disabled = isComplete || state.energy === 100;
+            document.getElementById("goalText").textContent = isComplete
+                ? `レベル${LEVEL_CAP}到達！`
+                : `目標レベル ${LEVEL_CAP}`;
+        }
+
+        function animateWorkout(type) {
+            window.clearTimeout(workoutTimer);
+            window.clearTimeout(activityTimer);
+            activityTimer = undefined;
+            elements.avatar.dataset.exercise = "idle";
+            void elements.avatar.offsetWidth;
+            elements.avatar.dataset.exercise = type;
+            setActivity({
+                life: "training",
+                icon: workouts[type].icon,
+                text: `${workouts[type].name}に挑戦中`
+            });
+            workoutTimer = window.setTimeout(() => {
+                elements.avatar.dataset.exercise = "idle";
+                showRoutine();
+            }, 2400);
+        }
+
+        function train(type) {
+            const workout = workouts[type];
+            if (!workout || state.level >= LEVEL_CAP || state.energy < workout.energy) return;
+
+            const muscleGained = Math.min(workout.musclePoints, MUSCLE_POINT_CAP - state[type]);
+            state.level += 1;
+            state.energy -= workout.energy;
+            state[type] += muscleGained;
+            const saved = saveState();
+            update();
+            animateWorkout(type);
+
+            if (!saved) return;
+            const growthMessage = muscleGained > 0
+                ? `対象部位の筋肉 +${muscleGained} pt`
+                : "この部位の筋肉は成長上限です";
+            if (state.level >= LEVEL_CAP) {
+                setMessage(`レベル${LEVEL_CAP}到達！${workout.name}で立派なマッチョに！`, "success");
+            } else {
+                setMessage(`${workout.name}成功！レベル${state.level}にアップ。${growthMessage}`, "success");
+            }
+        }
+
+        function recover(amount, label, activity) {
+            if (state.level >= LEVEL_CAP || state.energy >= 100) return;
+            const recovered = Math.min(amount, 100 - state.energy);
+            state.energy += recovered;
+            const saved = saveState();
+            update();
+            if (!saved) return;
+            setMessage(`${label}！スタミナが ${recovered} 回復した。次のトレーニングに備えよう！`, "success");
+            showMoment(activity);
+        }
+
+        elements.workoutButtons.forEach(button => {
+            button.addEventListener("click", () => train(button.dataset.action));
+        });
+        elements.proteinButton.addEventListener("click", () => recover(30, "ごはんをあげた", moments.meal));
+        elements.restButton.addEventListener("click", () => recover(45, "休憩に誘った", moments.rest));
+        document.getElementById("resetButton").addEventListener("click", () => {
+            if (!window.confirm("育成状況をリセットして、最初からやり直しますか？")) return;
+            window.clearTimeout(workoutTimer);
+            window.clearTimeout(activityTimer);
+            activityTimer = undefined;
+            elements.avatar.dataset.exercise = "idle";
+            routineIndex = 0;
+            state = freshState();
+            const saved = saveState();
+            update();
+            showRoutine();
+            if (saved) setMessage("タローの新しい暮らしが始まったよ。のんびり見守ってね！");
+        });
+
+        loadState();
+        update();
+        showRoutine();
+        updateRoomClock();
+        window.setInterval(advanceLife, 6500);
+        window.setInterval(updateRoomClock, 30000);
+    </script>
+</body>
+</html>
